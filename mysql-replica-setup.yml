@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  mysql-primary:
+    image: mysql:8.0
+    container_name: mysql-primary
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: shard_0
+    ports:
+      - "3306:3306"
+    command: >
+      --server-id=1
+      --log-bin=mysql-bin
+      --gtid-mode=ON
+      --enforce-gtid-consistency=ON
+    volumes:
+      - primary-data:/var/lib/mysql
+
+  mysql-replica:
+    image: mysql:8.0
+    container_name: mysql-replica
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    depends_on:
+      - mysql-primary
+    command: >
+      --server-id=2
+      --relay-log=relay-log
+      --gtid-mode=ON
+      --enforce-gtid-consistency=ON
+    volumes:
+      - replica-data:/var/lib/mysql
+
+volumes:
+  primary-data:
+  replica-data:
